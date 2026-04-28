@@ -29,6 +29,13 @@
         <?php
         }
 ?>  
-        
+<ul class="sidebar-nav" id="sidebar-nav">
+
+        <li class="nav-item">
+            <a class="nav-link <?php echo (uri_string() == 'profile') ? "" : "collapsed" ?>" href="profile">
+                <i class="bi bi-file-person"></i>
+                <span>Profile</span>
+            </a>
+        </li><!-- End Profile Nav -->
 
 </aside><!-- End Sidebar-->
