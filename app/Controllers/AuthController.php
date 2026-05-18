@@ -20,7 +20,7 @@ class AuthController extends BaseController
                 'username' => 'april', 
                 'password' => '202cb962ac59075b964b07152d234b70', // passw 123
                 'role'     => 'admin',
-                'email'    => 'april@email.com', // ⬅️ tambah di sini
+                'email'    => 'april@email.com',
             ];
 
             if ($username == $dataUser['username']) {
@@ -28,8 +28,8 @@ class AuthController extends BaseController
                     session()->set([
                         'username'   => $dataUser['username'],
                         'role'       => $dataUser['role'],
-                        'email'      => $dataUser['email'],      // ⬅️ tambah di sini
-                        'login_time' => date('Y-m-d H:i:s'),     // ⬅️ tambah di sini
+                        'email'      => $dataUser['email'],      
+                        'login_time' => date('Y-m-d H:i:s'),     
                         'isLoggedIn' => TRUE,
                     ]);
                     return redirect()->to(base_url('/'));
