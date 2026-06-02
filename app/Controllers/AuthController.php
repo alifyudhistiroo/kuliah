@@ -17,12 +17,12 @@ class AuthController extends BaseController
 
     public function login()
     {
-        if ($this->validate($rules)) {
-
-            $rules = [
+        $rules = [
                 'username' => 'required|min_length[6]',
                 'password' => 'required|min_length[7]|numeric',
             ];
+        if ($this->validate($rules)) {
+
             $username = $this->request->getVar('username');
             $password = $this->request->getVar('password');
             $dataUser = $this->userModel ->where(['username' => $username])->first();
