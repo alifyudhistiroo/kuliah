@@ -17,12 +17,28 @@ class AuthController extends BaseController
 
     public function login()
     {
-        $rules = [
+                    // Kalau sudah login, langsung ke home
+                    if (session()->get('isLoggedIn')) {
+                    return redirect()->to(base_url('/'));
+                }
+
+                    // Kalau GET, tampilkan form login saja
+                    if ($this->request->getMethod() !== 'post') {
+                    return view('v_login');
+                }
+
+                // Proses POST
+         $rules = [
                 'username' => 'required|min_length[6]',
                 'password' => 'required|min_length[7]|numeric',
             ];
+        
         if ($this->validate($rules)) {
-
+        
+            // $rules = [
+            //     'username' => 'required|min_length[6]',
+            //     'password' => 'required|min_length[7]|numeric',
+            // ];
             $username = $this->request->getVar('username');
             $password = $this->request->getVar('password');
             $dataUser = $this->userModel ->where(['username' => $username])->first();
@@ -65,3 +81,4 @@ class AuthController extends BaseController
         return redirect()->to('login');
     }
 }
+
