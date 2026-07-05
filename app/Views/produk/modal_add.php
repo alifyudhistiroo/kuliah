@@ -64,6 +64,6 @@
 	
 	<?= form_close(); ?>
 </div>
-    </div>
+</div>
 </div>
 <!-- Add Modal End -->

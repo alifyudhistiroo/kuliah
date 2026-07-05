@@ -1,95 +1,109 @@
 <?php
 
-namespace App\Controllers;
+namespace App\Controllers\Api;
 
 use App\Controllers\BaseController;
 use CodeIgniter\HTTP\ResponseInterface;
+ 
+use App\Models\TransactionModel;
+use App\Models\TransactionDetailModel;
 
 class TransaksiController extends BaseController
 {
-        protected $cart;
+    protected $transactionModel;
+    protected $transactionDetailModel;
+    private $token;
 
-    public function __construct()
-    {
-        helper(['number', 'form']);
-        $this->cart = service('cart');
+    function __construct()
+    {  
+        $this->transactionModel = new TransactionModel(); 
+        $this->transactionDetailModel = new TransactionDetailModel(); 
+        $this->token = env('MY_API_KEY');
     }
-    public function index()
-{  
-    $data = [
-        'items' => $this->cart->contents(),
-        'total' => $this->cart->total() 
-    ];
 
-    return view('v_keranjang', $data);
-}
+    private function authenticate()
+    {
+        $header = $this->request->getHeaderLine('Authorization');
 
-public function cart_add()
-{
-	$this->cart->insert([
-	    'id'      => $this->request->getPost('id'),
-	    'qty'     => 1,
-	    'price'   => $this->request->getPost('harga'),
-	    'name'    => $this->request->getPost('nama'),
-	    'options' => [
-	        'foto' => $this->request->getPost('foto')
-	    ]
-	]);
-	
-	session()->setFlashdata(
-	    'success',
-	    'Produk berhasil ditambahkan ke keranjang. 
-	    <a href="' . base_url('keranjang') . '">Lihat</a>'
-	);
-	
-	return redirect()->to(base_url('/'));
-} 
+        if (empty($header)) {
+            return false;
+        }
 
+        if (!preg_match('/Bearer\s+(.*)$/i', $header, $matches)) {
+            return false;
+        }
 
+        return $matches[1] === $this->token;
+    }
 
-public function cart_edit()
-{
-    $i = 1;
-    foreach ($this->cart->contents() as $item) {
-        $qty = $this->request->getPost('qty' . $i++);
-
-        $this->cart->update([
-            'rowid' => $item['rowid'],
-            'qty'   => $qty
+    private function unauthorized()
+    {
+        return $this->response
+                    ->setStatusCode(401)
+                    ->setJSON([
+                        'status'  => false,
+                        'message' => 'Unauthorized'
         ]);
     }
 
-    session()->setFlashdata(
-        'success',
-        'Keranjang berhasil diperbarui'
-    );
+    public function index()
+    {
+        if (! $this->authenticate()) {
+            return $this->unauthorized();
+        }
 
-    return redirect()->to(base_url('keranjang'));
-}
+        $start = $this->request->getGet('start');
+        $end   = $this->request->getGet('end'); 
 
+        $page    = (int) ($this->request->getGet('page') ?? 1);
+        $perPage = (int) ($this->request->getGet('per_page') ?? 10);
 
+        // Query transaksi
+        $query = $this->transactionModel->orderBy('created_at', 'DESC');
 
-public function cart_delete($rowid)
-{
-    $this->cart->remove($rowid);
+        if ($start && $end) {
+            $query->where('created_at >=', $start)->where('created_at <=', $end);
+        }
+        
+        // Pagination
+        $transactions = $query->paginate($perPage, 'default', $page);
 
-    session()->setFlashdata(
-        'success',
-        'Produk berhasil dihapus dari keranjang'
-    );
+        // Ambil ID transaksi
+        $transactionIds = [];
 
-    return redirect()->to(base_url('keranjang'));
-}
+        if (!empty($transactions)) {
+            $transactionIds = array_column($transactions, 'id');
+        }
 
-public function cart_clear()
-{
-    $this->cart->destroy();
+        // Ambil detail + produk
+        $products = [];
 
-    session()->setFlashdata(
-        'success',
-        'Keranjang berhasil dikosongkan'
-    );
+        if (!empty($transactionIds)) {
+            $products = $this->transactionDetailModel->getProductsByTransactionIds($transactionIds);
+        }
 
-    return redirect()->to(base_url('keranjang'));
-}
+        // Inject detail ke transaksi
+        foreach ($transactions as $key => $trx) {
+            $transactions[$key]['details'] = $products[$trx['id']] ?? [];
+        }
+
+        // Pagination info
+        $pager = $this->transactionModel->pager;
+
+        return $this->response->setJSON([
+            'filter' => [
+                'start' => $start,
+                'end'   => $end,
+            ],
+            'data' => $transactions,
+            'pagination' => [
+                'current_page' => $page,
+                'per_page'     => $perPage,
+                'last_page'    => $pager->getPageCount(),
+                'total_data'   => $pager->getTotal(),
+                'has_next'     => $page < $pager->getPageCount(),
+                'has_prev'     => $page > 1,
+            ]
+        ]);
+    }
 }

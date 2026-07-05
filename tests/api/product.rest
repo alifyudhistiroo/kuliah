@@ -1,0 +1,43 @@
+### index
+GET http://localhost:8080/api/products?page=2&per_page=1
+Accept: application/json
+Authorization: Bearer xCk6AWtm9ded9a701a1c1e5a1zHoC1u4
+
+### show
+GET http://localhost:8080/api/products/1
+Authorization: Bearer xCk6AWtm9ded9a701a1c1e5a1zHoC1u4
+
+### create
+POST http://localhost:8080/api/products
+Authorization: Bearer xCk6AWtm9ded9a701a1c1e5a1zHoC1u4
+Content-Type: application/json
+
+{
+  "nama": "Yoga Slim 7i Aura Edition",
+  "harga": 15000000,
+  "jumlah": 10
+}
+
+### update all field
+PUT http://localhost:8080/api/products/13
+Authorization: Bearer xCk6AWtm9ded9a701a1c1e5a1zHoC1u4
+Content-Type: application/json
+
+{
+  "nama": "Yoga Slim 7i Aura Editions",
+  "harga": 25000000,
+  "jumlah": 20
+}
+
+### update some field
+PATCH http://localhost:8080/api/products/13
+Authorization: Bearer xCk6AWtm9ded9a701a1c1e5a1zHoC1u4
+Content-Type: application/json
+
+{ 
+  "jumlah": 25
+}
+
+### delete
+DELETE http://localhost:8080/api/products/13
+Authorization: Bearer xCk6AWtm9ded9a701a1c1e5a1zHoC1u4

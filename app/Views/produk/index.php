@@ -1,6 +1,5 @@
 <?= $this->extend('layout') ?>
 <?= $this->section('content') ?> 
-<!-- Table with stripped rows -->
 <?php
 if (session()->getFlashData('success')) {
 ?>
@@ -24,6 +23,7 @@ if (session()->getFlashData('failed')) {
 <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal">
     Tambah Data
 </button>
+
 <a class="btn btn-success" target="_blank" href="<?= base_url()?>produk/download">
     Download Data
 </a>
@@ -54,8 +54,8 @@ if (session()->getFlashData('failed')) {
                 <td>
                     <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#editModal-<?= $produk['id'] ?>">
                         Ubah
-                        </button>
-                        <a href="<?= base_url('produk/delete/' . $produk['id']) ?>" class="btn btn-danger" onclick="return confirm('Yakin hapus data ini ?')">
+                    </button>
+                    <a href="<?= base_url('produk/delete/' . $produk['id']) ?>" class="btn btn-danger" onclick="return confirm('Yakin hapus data ini ?')">
                         Hapus
                     </a>
                 </td>
@@ -63,7 +63,7 @@ if (session()->getFlashData('failed')) {
         <?php endforeach ?>
     </tbody>
 </table>
-<!-- End Table with stripped rows --> 
-<?= $this->include('produk/modal_add') ?>
+
+<?= $this->include('produk/modal_add') ?> 
 <?= $this->include('produk/modal_edit') ?>
 <?= $this->endSection() ?>
